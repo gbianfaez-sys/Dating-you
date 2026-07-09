@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Invitation pour Ornélia ❤️</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+  <style>
+    body {margin:0; font-family:'Poppins',sans-serif; text-align:center;
+      background: linear-gradient(135deg,#ffdde1,#ee9ca7); animation: bgMove 10s infinite alternate;}
+    @keyframes bgMove {from {background-position:left;} to {background-position:right;}}
+    section {padding:40px 20px; display:none;}
+    h1,h2 {color:#ff3366;}
+    h1 {font-family:'Dancing Script',cursive; font-size:55px;}
+    button {padding:14px 35px; border:none; border-radius:30px; background:#ff3366; color:white;
+      font-size:18px; cursor:pointer; margin:10px; box-shadow:0 4px 10px rgba(0,0,0,0.2);
+      transition:transform 0.3s, background 0.3s;}
+    button:hover {transform:scale(1.1); background:#ff0f55;}
+    .card {background:#fff; border-radius:15px; padding:25px; box-shadow:0 6px 20px rgba(0,0,0,0.15);
+      max-width:500px; margin:auto; animation: fadeIn 1s ease;}
+    @keyframes fadeIn {from {opacity:0; transform:translateY(30px);} to {opacity:1; transform:translateY(0);}}
+    #confirmation p {white-space:pre-line; font-size:20px;}
+    #non {transition:.25s; position:relative;}
+    .galerie {display:flex; flex-wrap:wrap; justify-content:center; gap:15px; margin:20px 0;}
+    .galerie img {width:200px; height:150px; object-fit:cover; border-radius:12px;
+      box-shadow:0 4px 12px rgba(0,0,0,0.2); transition:transform 0.3s;}
+    .galerie img:hover {transform:scale(1.05);}
+  </style>
+</head>
+<body>
+
+<audio id="backgroundMusic" autoplay loop muted>
+  <source src="musique/musiquecelebration.mp3" type="audio/mpeg">
+</audio>
+
+<section id="accueil" style="display:block;">
+  <h1>Ornélia ❤️</h1>
+  <p>J'ai quelque chose de spécial à te proposer...ceci n'est pas un exercice</p>
+  <button id="commencer">Commencer ❤️</button>
+</section>
+
+<section id="quiz">
+  <h2>Petit quiz pour toi 💕</h2>
+  <div class="galerie">
+    <img src="images/photo1.jpg"><img src="images/photo2.jpg">
+    <img src="images/photo3.jpg"><img src="images/photo4.jpg">
+  </div>
+  <div class="card">
+    <input id="q1" placeholder="Mon prénom ?"><br>
+    <input id="q2" placeholder="Mon âge ?"><br>
+    <input id="q3" placeholder="Ma personne préférée ?"><br>
+    <input id="q4" placeholder="Ma future profession ?"><br>
+    <input id="q5" placeholder="Ma ville d'études ?"><br>
+    <button id="validerQuiz">Valider ✅</button>
+    <p id="quizResult"></p>
+  </div>
+</section>
+
+<section id="lettre">
+  <h2>Une lettre pour toi 💌</h2>
+  <div class="card">
+    <p>Au moment où je monte tout ceci je tombe de plus en plus éperdument amoureux de toi.  
+    Je suis loin d'être parfait mais je compte m'améliorer pour toi.  
+    S'il y a bien un truc dont je suis certain c'est que je ne veux pas te perdre. ❤️</p>
+  </div>
+  <button id="continuerFormulaire">Continuer ➡️</button>
+</section>
+
+<section id="formulaire">
+  <h2>Acceptes-tu ce rendez-vous ? ❤️</h2>
+  <div class="galerie">
+    <img src="images/photo5.jpg"><img src="images/photo6.jpg">
+    <img src="images/photo7.jpg"><img src="images/photo8.jpg">
+  </div>
+  <div class="card">
+    <select id="restaurant">
+      <option value="" disabled selected>-- Choisis un restaurant --</option>
+      <option value="Del Gusto(mon repere)">Del Gusto(mon repere)</option><option value="Corneto">Corneto</option>
+      <option value="Nova Grill(cosy)">Nova Grill(cosy)</option><option value="Maison Kai(élégant)">Maison Kai(élégant)</option>
+      <option value="Instant Raffiné (j'adore)">Instant Raffiné (j'adore)</option><option value="Skyline(surprenant)">Skyline(surprenant)</option>
+       <option value="l'Imprévu (waoh)">l'Imprévu (waoh)</option><option value="Le Quinze (beau cadre)">Le Quinze (beau cadre)</option>
+    </select><br>
+    <input type="date" id="date"><br>
+    <input type="time" id="heure"><br>
+    <textarea id="message" placeholder="Écris ce que tu veux..."></textarea><br>
+    <button id="oui">Oui ❤️</button>
+    <button id="non">Non 🙈</button>
+  </div>
+</section>
+
+<section id="confirmation">
+  <h2>Merci ❤️</h2>
+  <p id="texteConfirmation"></p>
+  <button id="maps">Voir le restaurant 📍</button>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const accueil=document.getElementById("accueil");
+  const quiz=document.getElementById("quiz");
+  const lettre=document.getElementById("lettre");
+  const formulaire=document.getElementById("formulaire");
+  const confirmation=document.getElementById("confirmation");
+  const music=document.getElementById("backgroundMusic");
+  const texteConfirmation=document.getElementById("texteConfirmation");
+
+  // Commencer → quiz
+  document.getElementById("commencer").addEventListener("click",()=>{
+    accueil.style.display="none";
+    quiz.style.display="block";
+    music.muted=false;
+    music.play();
+  });
+
+  // Quiz validation
+  document.getElementById("validerQuiz").addEventListener("click",()=>{
+    const r1=q1.value.trim().toLowerCase();
+    const r2=q2.value.trim();
+    const r3=q3.value.trim().toLowerCase();
+    const r4=q4.value.trim().toLowerCase();
+    const r5=q5.value.trim().toLowerCase();
+    if(r1==="faez" && r2==="19" && r3==="ornélia" && r4==="expert comptable" && r5==="nantes"){
+      quizResult.textContent="Tu es bien mon amoureuse ! ❤️";
+      setTimeout(()=>{quiz.style.display="none"; lettre.style.display="block";},1500);
+    } else {
+      quizResult.textContent="❌ Essaie encore...";
+    }
+  });
+
+  // Lettre → formulaire
+  document.getElementById("continuerFormulaire").addEventListener("click",()=>{
+    lettre.style.display="none";
+    formulaire.style.display="block";
+  });
+
+  // Oui → confirmation + email
+  document.getElementById("oui").addEventListener("click",()=>{
+    const resto=restaurant.value, dateVal=date.value, heureVal=heure.value, msg=message.value;
+    let texte="✨ Rendez-vous fixé ✨\n\n";
+    if(resto) texte+="📍 Restaurant : "+resto+"\n";
+    if(dateVal) texte+="📅 Date : "+dateVal+"\n";
+    if(heureVal) texte+="⏰ Heure : "+heureVal+"\n";
+    if(msg) texte+="💌 Message : "+msg+"\n";
+    texteConfirmation.textContent=texte;
+    formulaire.style.display="none";
+    confirmation.style.display="block";
+
+    // Envoi du mail
+    envoyerEmail(resto,dateVal,heureVal,msg);
+  });
+
+  // Non qui fuit
+  document.getElementById("non").addEventListener("mouseover",()=>{
+    const btn=document.getElementById("non");
+    btn.style.position="absolute";
+    btn.style.left=Math.random()*(window.innerWidth-btn.offsetWidth)+"px";
+    btn.style.top=Math.random()*(window.innerHeight-btn.offsetHeight)+"px";
+  });
+
+  // Maps
+  document.getElementById("maps").addEventListener("click",()=>{
+    if(restaurant.value){
+      window.open("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(restaurant.value), "_blank");
+    }
+  });
+
+  // Fonction EmailJS
+  function envoyerEmail(resto,date,heure,msg){
+    emailjs.init("JQjlyOIV246sn6Sf8"); 
+    const params = {
+      restaurant: resto,
+      date: date,
+      heure: heure,
+      message: msg
+    };
+
+    emailjs.send("service_y8x1eda","template_t6rsqbt",params)
+      .then(() => {
+        alert("📧 Mail envoyé avec succès !");
+      })
+      .catch((err) => {
+        alert("❌ Erreur lors de l'envoi : " + JSON.stringify(err));
+      });
+  }
+}); 
+</script>
+
+</body>
+</html>
